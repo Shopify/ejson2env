@@ -2,9 +2,13 @@ package ejson2env
 
 import (
 	"bytes"
+	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/Shopify/ejson"
 )
 
 func TestReadSecrets(t *testing.T) {
@@ -16,6 +20,32 @@ func TestReadSecrets(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "no such file or directory") {
 		t.Errorf("error should be \"no such file or directory\": %s", err)
+	}
+}
+
+func TestReadV2EnvironmentFromKeydir(t *testing.T) {
+	keydir := t.TempDir()
+	pub, priv, keyID, err := ejson.GenerateKeypairForScheme("v2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(keydir, keyID), []byte(priv), 0600); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "secrets.ejson")
+	doc := fmt.Sprintf(`{"_public_key":%q,"environment":{"TOKEN":"test value"}}`, pub)
+	if err := os.WriteFile(path, []byte(doc), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ejson.EncryptFileInPlace(path); err != nil {
+		t.Fatal(err)
+	}
+	env, err := ReadAndExtractEnv(path, keydir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(env) != 1 || env["TOKEN"] != "test value" {
+		t.Fatalf("unexpected environment: %v", env)
 	}
 }
 

@@ -1,3 +1,7 @@
+# 2.1.0
+
+* Read environment variables from EJSON v2 files using EJSON 1.7.0. Existing v1 files remain supported.
+
 # 2.0.10
 
 * Security: release binaries are built with Go 1.27.4 and golang.org/x/crypto v0.59.0, and embed ejson v1.6.0 in place of v1.3.3. This fixes the Go standard library and golang.org/x/crypto advisories that `govulncheck -mode=binary` reports for 2.0.9.

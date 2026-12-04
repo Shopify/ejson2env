@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	al.essio.dev/pkg/shellescape v1.6.0
-	github.com/Shopify/ejson v1.6.0
+	github.com/Shopify/ejson v1.7.0
 	github.com/urfave/cli v1.22.14
 )
 
