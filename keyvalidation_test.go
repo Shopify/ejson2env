@@ -56,9 +56,9 @@ func TestTrimUnderscoreDropsEmptyAndInvalidKeys(t *testing.T) {
 	}
 }
 
-func TestFilteredValueKeepsTabsAndNewlines(t *testing.T) {
+func TestPrintableValueKeepsTabsAndNewlines(t *testing.T) {
 	in := "a\tb\nc\x00d\x1be"
-	if got, want := filteredValue(in), "'a\tb\ncde'"; got != want {
-		t.Errorf("filteredValue(%q) = %q, want %q", in, got, want)
+	if got, want := printableValue(in), "a\tb\ncde"; got != want {
+		t.Errorf("printableValue(%q) = %q, want %q", in, got, want)
 	}
 }
