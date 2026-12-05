@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/Shopify/ejson2env/v2"
@@ -43,6 +44,14 @@ func main() {
 			Name:  "trim-underscore",
 			Usage: "Trim leading underscore from variable names",
 		},
+		cli.BoolFlag{
+			Name:  "gh-mask-sensitive",
+			Usage: "Register secret values for masking in GitHub Actions logs",
+		},
+		cli.BoolFlag{
+			Name:  "gh-export-to-env",
+			Usage: "Append variables to $GITHUB_ENV for subsequent workflow steps",
+		},
 	}
 
 	app.Action = func(c *cli.Context) {
@@ -50,17 +59,16 @@ func main() {
 		var userSuppliedPrivateKey string
 
 		keydir := c.String("keydir")
-		quiet := c.Bool("quiet")
-		trim_underscore := c.Bool("trim-underscore")
-
-		// select the ExportFunction to use
-		exportFunc := ejson2env.ExportEnv
-		if quiet {
-			exportFunc = ejson2env.ExportQuiet
+		opts := ejson2env.ExportOptions{
+			Quiet:               c.Bool("quiet"),
+			TrimUnderscore:      c.Bool("trim-underscore"),
+			GitHubMaskSensitive: c.Bool("gh-mask-sensitive"),
+			GitHubExportToEnv:   c.Bool("gh-export-to-env"),
 		}
-
-		if trim_underscore {
-			exportFunc = ejson2env.TrimLeadingUnderscoreExportWrapper(exportFunc)
+		exportFunc := func(w io.Writer, values map[string]string) {
+			if err := opts.Write(w, values); err != nil {
+				fail(err)
+			}
 		}
 
 		if c.Bool("key-from-stdin") {
