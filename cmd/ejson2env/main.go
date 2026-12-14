@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/Shopify/ejson2env/v2"
@@ -60,7 +61,14 @@ func main() {
 		}
 
 		if trim_underscore {
-			exportFunc = ejson2env.TrimLeadingUnderscoreExportWrapper(exportFunc)
+			inner := exportFunc
+			exportFunc = func(w io.Writer, values map[string]string) {
+				trimmed, err := ejson2env.TrimLeadingUnderscores(values)
+				if err != nil {
+					fail(err)
+				}
+				inner(w, trimmed)
+			}
 		}
 
 		if c.Bool("key-from-stdin") {
