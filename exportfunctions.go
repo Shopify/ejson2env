@@ -24,12 +24,38 @@ func ExportQuiet(w io.Writer, values map[string]string) {
 	export(w, "", values)
 }
 
+// TrimLeadingUnderscores returns a copy of values with leading underscores
+// removed from keys. Invalid trimmed keys are dropped; colliding valid keys
+// return an error instead of picking an arbitrary winner from map iteration.
+func TrimLeadingUnderscores(values map[string]string) (map[string]string, error) {
+	keys := make([]string, 0, len(values))
+	for k := range values {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	trimmed := make(map[string]string, len(values))
+	for _, key := range keys {
+		name := strings.TrimLeft(key, "_")
+		if !validKey(name) {
+			fmt.Fprintln(os.Stderr, "ejson2env blocked invalid key")
+			continue
+		}
+		if _, exists := trimmed[name]; exists {
+			return nil, fmt.Errorf("duplicate environment name %q after trimming underscores", name)
+		}
+		trimmed[name] = values[key]
+	}
+
+	return trimmed, nil
+}
+
 func TrimLeadingUnderscoreExportWrapper(exportfunc ExportFunction) ExportFunction {
 	return func(w io.Writer, values map[string]string) {
-		newValues := make(map[string]string, len(values))
-
-		for key, value := range values {
-			newValues[strings.TrimLeft(key, "_")] = value
+		newValues, err := TrimLeadingUnderscores(values)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return
 		}
 
 		exportfunc(w, newValues)
