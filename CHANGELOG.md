@@ -1,3 +1,8 @@
+# 2.1.1
+
+* Security: release binaries are built with Go 1.27.5 and embed ejson v1.7.1. This fixes the Go standard library advisories that `govulncheck -mode=binary` reports for 2.1.0.
+* With `--trim-underscore`, `ejson2env` now exits with an error before printing anything when two keys trim to the same name, such as `REGION` and `_REGION`. Previously one of the values was exported at random.
+
 # 2.1.0
 
 * Read environment variables from EJSON v2 files using EJSON 1.7.0. Existing v1 files remain supported.
